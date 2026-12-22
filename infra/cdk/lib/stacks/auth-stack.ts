@@ -16,10 +16,14 @@ export class AuthStack extends cdk.Stack {
       autoVerify: { email: true },
       mfa: cognito.Mfa.OPTIONAL,
       mfaSecondFactor: { otp: true, sms: false },
-      passwordPolicy: { minLength: 12, requireLowercase: true, requireUppercase: true, requireDigits: true, requireSymbols: false },
+      passwordPolicy: { minLength: 12, requireLowercase: true, requireUppercase: true, requireDigits: true, requireSymbols: true },
       accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
       removalPolicy: isDisposable(config) ? cdk.RemovalPolicy.DESTROY : cdk.RemovalPolicy.RETAIN,
     });
+    cdk.Validations.of(this.userPool).acknowledge(
+      { id: "AwsSolutions::AwsSolutions-COG2", reason: "Spec leaves MFA optional for the demo; revisit with sign-up in M3." },
+      { id: "AwsSolutions::AwsSolutions-COG8", reason: "The Plus feature plan is billed per user; not justified for this project." },
+    );
     this.client = this.userPool.addClient("Studio", {
       generateSecret: false,
       authFlows: { userSrp: true },

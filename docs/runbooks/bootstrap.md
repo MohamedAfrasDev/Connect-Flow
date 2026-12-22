@@ -35,6 +35,8 @@ It checks credentials, region, bootstrap version, the Lambda concurrency quota (
 
 Create an IAM OIDC identity provider for `token.actions.githubusercontent.com` and a role whose trust policy is limited to this repository and the `main` branch / `dev` environment. Start with the minimum needed for `cdk deploy`; M9 replaces it with a least-privilege policy generated from a real deploy. Store the role ARN in the repository variable `AWS_DEPLOY_ROLE_ARN` and the region in `AWS_REGION`. Also add the secret `BUDGET_EMAIL` (the deploy job fails without it), and set the variable `USE_RESERVED_CONCURRENCY` to the value preflight reported.
 
+For the `cdk diff` comment on pull requests, create a second, read-only role limited to this repository's pull requests (it needs to read CloudFormation stacks and assume the CDK lookup role) and store its ARN in `AWS_DIFF_ROLE_ARN`.
+
 ## 6. First deploy
 
 ```
@@ -46,3 +48,14 @@ pnpm --filter @connectflow/cdk exec cdk deploy --all -c budgetEmail=you@example.
 Review the diff first: IAM, removal policies and new resources.
 
 Pass `-c budgetEmail=...` on every later deploy too. A deploy without it removes the CDK-managed budget.
+
+## Local data (needs Docker)
+
+```
+docker compose up -d dynamodb
+pnpm db:create
+pnpm seed
+pnpm test:int
+```
+
+`pnpm seed --memory` is a dry run that needs no Docker.

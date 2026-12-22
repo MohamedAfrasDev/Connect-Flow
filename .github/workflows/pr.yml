@@ -30,7 +30,8 @@ jobs:
         run: pnpm check-imports
       - run: pnpm lint
       - run: pnpm check-types
-      - run: pnpm test
+      - name: Unit and property tests with coverage
+        run: pnpm test:coverage
       - name: Build affected packages (pull requests)
         if: github.event_name == 'pull_request'
         run: pnpm exec turbo run build --affected
@@ -49,6 +50,78 @@ jobs:
       - name: Dependency audit (non-blocking; high severity blocks release)
         run: pnpm audit --audit-level=high
         continue-on-error: true
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start DynamoDB Local
+        run: |
+          docker compose up -d dynamodb
+          for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:8000 && exit 0; sleep 1; done
+          echo "DynamoDB Local did not start"; exit 1
+      - run: pnpm test:int
+      - name: Table and seed scripts
+        run: |
+          pnpm db:create
+          pnpm seed
+          pnpm seed
+
+  # Posts `cdk diff` on pull requests. Skipped until AWS_DIFF_ROLE_ARN (a read-only role) is set.
+  # Forks and Dependabot are excluded: the job runs pull request code with AWS credentials.
+  diff:
+    if: >-
+      github.event_name == 'pull_request' &&
+      vars.AWS_DIFF_ROLE_ARN != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @connectflow/api build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DIFF_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-southeast-1' }}
+      - name: cdk diff
+        env:
+          BUDGET_EMAIL: ${{ secrets.BUDGET_EMAIL }}
+          USE_RESERVED_CONCURRENCY: ${{ vars.USE_RESERVED_CONCURRENCY || 'false' }}
+          CDK_DEFAULT_REGION: ${{ vars.AWS_REGION || 'ap-southeast-1' }}
+        run: |
+          pnpm --filter @connectflow/cdk exec cdk diff --all --no-color -c envName=dev \
+            -c budgetEmail="$BUDGET_EMAIL" -c useReservedConcurrency="$USE_RESERVED_CONCURRENCY" > diff.txt 2>&1
+      - name: Comment on the pull request
+        if: always() && hashFiles('diff.txt') != ''
+        env:
+          BUDGET_EMAIL: ${{ secrets.BUDGET_EMAIL }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Secret masking covers logs only, so strip the address from the comment body.
+          node -e '
+            const fs = require("fs");
+            let text = fs.readFileSync("diff.txt", "utf8");
+            if (process.env.BUDGET_EMAIL) text = text.replaceAll(process.env.BUDGET_EMAIL, "<budget email>");
+            fs.writeFileSync("comment.md", "### cdk diff (managed preset, dev)\n\n~~~\n" + text.slice(0, 60000) + "\n~~~\n");
+          '
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md --edit-last --create-if-none
 
   secrets:
     runs-on: ubuntu-latest

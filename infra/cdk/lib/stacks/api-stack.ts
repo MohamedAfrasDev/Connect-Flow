@@ -40,11 +40,19 @@ export class ApiStack extends cdk.Stack {
 
     // Authenticated tRPC control API.
     this.httpApi.addRoutes({ path: "/trpc/{proxy+}", methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST], integration: control, authorizer });
+    const open: apigw.HttpRoute[] = [];
     // Unauthenticated plain routes: each verifies its own credential (signature, signed link) in its handler.
-    this.httpApi.addRoutes({ path: "/v1/health", methods: [apigw.HttpMethod.GET], integration: plain });
-    this.httpApi.addRoutes({ path: "/v1/webhooks/{publicId}", methods: [apigw.HttpMethod.POST], integration: plain });
-    this.httpApi.addRoutes({ path: "/v1/approvals/{id}/decision", methods: [apigw.HttpMethod.POST], integration: plain });
-    this.httpApi.addRoutes({ path: "/v1/oauth/{provider}/callback", methods: [apigw.HttpMethod.GET], integration: plain });
+    open.push(...this.httpApi.addRoutes({ path: "/v1/health", methods: [apigw.HttpMethod.GET], integration: plain }));
+    open.push(...this.httpApi.addRoutes({ path: "/v1/webhooks/{publicId}", methods: [apigw.HttpMethod.POST], integration: plain }));
+    open.push(...this.httpApi.addRoutes({ path: "/v1/approvals/{id}/decision", methods: [apigw.HttpMethod.POST], integration: plain }));
+    open.push(...this.httpApi.addRoutes({ path: "/v1/oauth/{provider}/callback", methods: [apigw.HttpMethod.GET], integration: plain }));
+
+    for (const route of open) {
+      cdk.Validations.of(route).acknowledge({
+        id: "AwsSolutions::AwsSolutions-APIG4",
+        reason: "Intentionally public: health check, or a route whose handler verifies a signature or signed link.",
+      });
+    }
 
     const accessLogs = new logs.LogGroup(this, "AccessLogs", { retention: logs.RetentionDays.ONE_WEEK });
     const stage = this.httpApi.defaultStage?.node.defaultChild as apigw.CfnStage;

@@ -1,23 +1,10 @@
+import { TABLE_SPECS, type TableSpec } from "@connectflow/persistence";
 import * as cdk from "aws-cdk-lib";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as kms from "aws-cdk-lib/aws-kms";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
 import { isDisposable, type PlatformConfig } from "../config.js";
-
-export interface TableSpec {
-  readonly logicalName: "ControlPlane" | "Executions" | "Credentials" | "Delivery" | "Realtime";
-  readonly stream: boolean;
-}
-
-/** The five domain tables (spec section 15). GSIs are added additively by the phase that needs them. */
-export const TABLE_SPECS: readonly TableSpec[] = [
-  { logicalName: "ControlPlane", stream: false },
-  { logicalName: "Executions", stream: true },
-  { logicalName: "Credentials", stream: false },
-  { logicalName: "Delivery", stream: true },
-  { logicalName: "Realtime", stream: false },
-];
 
 export class DataStack extends cdk.Stack {
   readonly key: kms.Key;
@@ -82,6 +69,10 @@ export class DataStack extends cdk.Stack {
         { id: "abort-multipart", abortIncompleteMultipartUploadAfter: cdk.Duration.days(1) },
         { id: "expire-noncurrent", noncurrentVersionExpiration: cdk.Duration.days(30) },
       ],
+    });
+    cdk.Validations.of(this.artifacts).acknowledge({
+      id: "AwsSolutions::AwsSolutions-S1",
+      reason: "Private, TLS-only bucket with no public access; a log bucket adds cost. Revisit in the M8 security review.",
     });
   }
 }

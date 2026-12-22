@@ -16,10 +16,16 @@
     "preflight": "tsx scripts/preflight.ts",
     "check-imports": "tsx scripts/check-imports.ts",
     "chaos": "tsx scripts/chaos.ts",
-    "bench": "tsx scripts/bench.ts"
+    "bench": "tsx scripts/bench.ts",
+    "test:coverage": "turbo run test -- --coverage",
+    "db:create": "tsx scripts/create-tables.ts",
+    "seed": "tsx scripts/seed.ts",
+    "deploy:dev": "tsx scripts/deploy.ts",
+    "cleanup": "tsx scripts/cleanup.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
     "prettier": "3.9.6",
     "tsx": "4.23.16",
     "turbo": "^2.11.17",

@@ -25,8 +25,11 @@ export class ComputeStack extends cdk.Stack {
     super(scope, id, props);
 
     const make = (name: string, role: iam.Role, env: Record<string, string>) => {
+      const logGroup = new logs.LogGroup(this, `${name}Logs`, { retention: logs.RetentionDays.ONE_WEEK, removalPolicy: cdk.RemovalPolicy.DESTROY });
+      // Scoped to this function's own log group instead of the AWS managed basic execution policy.
+      logGroup.grantWrite(role);
       const fn = new lambda.Function(this, name, {
-        runtime: lambda.Runtime.NODEJS_22_X,
+        runtime: lambda.Runtime.NODEJS_24_X,
         architecture: lambda.Architecture.ARM_64,
         handler: "index.handler",
         code: handlerCode(config, name === "ControlApi" ? "control-api" : "http"),
@@ -34,7 +37,7 @@ export class ComputeStack extends cdk.Stack {
         memorySize: 256,
         timeout: cdk.Duration.seconds(15),
         // No VPC on purpose: avoids NAT Gateway cost (spec section 06).
-        logGroup: new logs.LogGroup(this, `${name}Logs`, { retention: logs.RetentionDays.ONE_WEEK, removalPolicy: cdk.RemovalPolicy.DESTROY }),
+        logGroup,
         tracing: lambda.Tracing.ACTIVE,
         environment: {
           POLICY_PROFILE: config.policyProfile,
@@ -51,23 +54,34 @@ export class ComputeStack extends cdk.Stack {
     const role = (name: string) =>
       new iam.Role(this, `${name}Role`, {
         assumedBy: new iam.ServicePrincipal("lambda.amazonaws.com"),
-        managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AWSLambdaBasicExecutionRole")],
       });
 
     const controlRole = role("ControlApi");
     // Control API: authorized control-plane resources only (ControlPlane table). No decrypt of credentials.
     props.data.tables.ControlPlane.grantReadWriteData(controlRole);
     props.data.key.grantEncryptDecrypt(controlRole);
-    controlRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AWSXRayDaemonWriteAccess"));
     this.controlApi = make("ControlApi", controlRole, {
       CONTROL_PLANE_TABLE: props.data.tables.ControlPlane.tableName,
     });
 
     // Plain HTTP handler (health, webhooks, approvals, OAuth callbacks). No data access until M2.
     const httpRole = role("Http");
-    httpRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AWSXRayDaemonWriteAccess"));
     this.http = make("Http", httpRole, {});
 
     this.functions = [this.controlApi, this.http];
+
+    for (const f of this.functions) {
+      cdk.Validations.of(f).acknowledge({ id: "AwsSolutions::AwsSolutions-L1", reason: "Node 24 matches CI; move to a newer runtime once it is verified in the target region." });
+    }
+
+    // Active tracing adds X-Ray write actions, which have no resource-level scoping.
+    for (const r of [controlRole, httpRole]) {
+      cdk.Validations.of(r).acknowledge({ id: "AwsSolutions::AwsSolutions-IAM5[Resource::*]", reason: "X-Ray PutTraceSegments does not support resource ARNs." });
+    }
+    // The CDK grant for a table encrypted with the environment key uses these action families.
+    cdk.Validations.of(controlRole).acknowledge(
+      { id: "AwsSolutions::AwsSolutions-IAM5[Action::kms:ReEncrypt*]", reason: "Scoped to the single environment key." },
+      { id: "AwsSolutions::AwsSolutions-IAM5[Action::kms:GenerateDataKey*]", reason: "Scoped to the single environment key." },
+    );
   }
 }

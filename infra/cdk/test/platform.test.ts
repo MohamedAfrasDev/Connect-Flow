@@ -2,7 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { buildPlatform } from "../lib/platform.js";
-import { TABLE_SPECS } from "../lib/stacks/data-stack.js";
+import { TABLE_SPECS } from "@connectflow/persistence";
 
 function synth(context: Record<string, unknown> = {}) {
   const app = new cdk.App({ context: { stubAssets: true, ...context } });

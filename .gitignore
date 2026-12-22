@@ -46,4 +46,7 @@ playwright-report
 
 # Preflight output
 preflight-output.json
+
+# Test coverage
+coverage
 *.tsbuildinfo

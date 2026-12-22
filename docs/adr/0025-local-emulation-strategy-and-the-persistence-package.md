@@ -20,4 +20,4 @@ Avoids LocalStack licensing and drift; workers in backend-native can reuse the s
 
 ## Consequences
 
-The persistence package is a small addition to the layout in section 25 of the specification. DynamoDB adapters join it in M2.
+The persistence package is a small addition to the layout in section 25 of the specification. Because that package stays free of the AWS SDK, DynamoDB adapters live in `apps/api/src/repositories`; if workers need them in M6 they move to their own package.

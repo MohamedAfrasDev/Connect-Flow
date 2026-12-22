@@ -19,6 +19,7 @@
       "outputs": ["coverage/**"]
     },
     "test:int": {
+      "passThroughEnv": ["DYNAMODB_ENDPOINT"],
       "cache": false
     },
     "e2e": {

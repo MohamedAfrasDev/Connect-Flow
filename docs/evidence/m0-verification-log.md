@@ -28,4 +28,7 @@ Spec Appendix: "AWS limits change. Re-check these against current documentation 
 | Next 16.3.8 build | Passes. |
 | aws-cdk-lib 2.279.0 | `cdk synth` passes for both presets. |
 | tRPC 11.37.2, Zod 4.6.7, TanStack Query 5 | Pass in api and studio. |
+| Turborepo 2.11.17 bundled docs (M0-01) | Read `docs/README.md` and the CI page. No deprecated keys noticed in `turbo.json`. |
+| cdk-nag 3.1.0 | Runs as a CDK validation plugin; unacknowledged findings fail synth. |
+| fast-check 5.0.1 | Passes; it has no default export. |
 | Browser build of pure packages | Not yet checked (M1 adds a browser smoke test). |

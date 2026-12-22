@@ -1,4 +1,5 @@
 import * as cdk from "aws-cdk-lib";
+import { AwsSolutionsChecks } from "cdk-nag";
 import type { Construct } from "constructs";
 import { readConfig, type PlatformConfig } from "./config.js";
 import { ApiStack } from "./stacks/api-stack.js";
@@ -33,6 +34,9 @@ export function buildPlatform(app: Construct): PlatformConfig {
   if (config.preset === "experimental") {
     new NativeRuntimeStack(app, `${prefix}-native-runtime`, config, { env });
   }
+
+  // Static security review (M0-65). Unacknowledged findings fail the synth.
+  cdk.Validations.of(app).addPlugins(new AwsSolutionsChecks(app));
 
   // Cost attribution tags on every resource (spec sections 22 and 24).
   cdk.Tags.of(app).add("platform:stack", prefix);

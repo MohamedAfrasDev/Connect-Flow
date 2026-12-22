@@ -12,7 +12,9 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@connectflow/persistence": "workspace:*",
     "aws-cdk-lib": "2.279.0",
+    "cdk-nag": "3.1.0",
     "constructs": "10.8.1"
   },
   "devDependencies": {
