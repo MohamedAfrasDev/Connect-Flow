@@ -13,7 +13,6 @@
   "context": {
     "preset": "managed",
     "envName": "dev",
-    "useReservedConcurrency": false,
     "devAuth": false,
     "@aws-cdk/core:defaultCrossStackReferences": "strong"
   }

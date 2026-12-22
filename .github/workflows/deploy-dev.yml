@@ -3,6 +3,7 @@ name: Deploy dev
 # Deploys to the dev environment with GitHub OIDC. No long-lived AWS keys exist anywhere.
 # One-time setup (OIDC provider, deploy role, CDK bootstrap) is in docs/runbooks/bootstrap.md.
 # The job is skipped until the repository variable AWS_DEPLOY_ROLE_ARN is set.
+# It also needs the secret BUDGET_EMAIL: deploying without it would delete the budget alerts.
 
 on:
   workflow_run:
@@ -20,6 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: dev
     steps:
+      - name: Require the budget alert address
+        env:
+          BUDGET_EMAIL: ${{ secrets.BUDGET_EMAIL }}
+        run: |
+          if [ -z "$BUDGET_EMAIL" ]; then
+            echo "::error::Set the BUDGET_EMAIL secret. Deploying without it would remove the budget alerts."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -33,7 +42,14 @@ jobs:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'ap-southeast-1' }}
       - name: cdk deploy (managed preset)
-        run: pnpm --filter @connectflow/cdk exec cdk deploy --all --require-approval never -c preset=managed -c envName=dev
+        # CI has no preflight-output.json, so reserved concurrency comes from a repository variable.
+        run: >-
+          pnpm --filter @connectflow/cdk exec cdk deploy --all --require-approval never
+          -c preset=managed -c envName=dev
+          -c budgetEmail="$BUDGET_EMAIL"
+          -c useReservedConcurrency="$USE_RESERVED_CONCURRENCY"
         env:
+          BUDGET_EMAIL: ${{ secrets.BUDGET_EMAIL }}
+          USE_RESERVED_CONCURRENCY: ${{ vars.USE_RESERVED_CONCURRENCY || 'false' }}
           CDK_DEFAULT_REGION: ${{ vars.AWS_REGION || 'ap-southeast-1' }}
       # Integration and e2e jobs are added in M2 and M3 once there is something to run.

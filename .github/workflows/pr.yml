@@ -31,8 +31,13 @@ jobs:
       - run: pnpm lint
       - run: pnpm check-types
       - run: pnpm test
-      - name: Build affected packages
-        run: pnpm exec turbo run build --filter="...[origin/main]"
+      - name: Build affected packages (pull requests)
+        if: github.event_name == 'pull_request'
+        run: pnpm exec turbo run build --affected
+      # On main there is no base branch to differ from, so build everything.
+      - name: Build all packages (main)
+        if: github.event_name == 'push'
+        run: pnpm build
       - name: Build Lambda bundles and record sizes
         run: pnpm --filter @connectflow/api build
       - name: CDK synth (managed and experimental presets)

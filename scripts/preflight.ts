@@ -5,6 +5,7 @@ import { CloudWatchClient, DescribeAlarmsCommand } from "@aws-sdk/client-cloudwa
 import { GetAWSDefaultServiceQuotaCommand, GetServiceQuotaCommand, ServiceQuotasClient } from "@aws-sdk/client-service-quotas";
 import { GetCallerIdentityCommand, STSClient } from "@aws-sdk/client-sts";
 import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { formatResults, runPreflight, type Probe } from "./src/preflight-checks.js";
 
 const region = process.env["AWS_REGION"] ?? process.env["CDK_DEFAULT_REGION"] ?? "ap-southeast-1";
@@ -54,7 +55,8 @@ const probe: Probe = {
 
 const outcome = await runPreflight(probe, { region, supportedRegions, reservedConcurrencyThreshold: 1000 });
 console.log(formatResults(outcome.results));
-writeFileSync("preflight-output.json", JSON.stringify(outcome.output, null, 2));
+// Always the repository root, where the CDK app looks for it.
+writeFileSync(join(import.meta.dirname, "..", "preflight-output.json"), JSON.stringify(outcome.output, null, 2));
 console.log(`\nWrote preflight-output.json (useReservedConcurrency=${outcome.output.useReservedConcurrency})`);
 if (!outcome.ok) {
   console.error("\nPreflight failed. Fix the FAIL items above before deploying.");

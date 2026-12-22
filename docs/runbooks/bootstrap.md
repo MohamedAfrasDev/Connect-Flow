@@ -29,11 +29,11 @@ pnpm exec cdk bootstrap aws://<account-id>/<region>
 pnpm preflight
 ```
 
-It checks credentials, region, bootstrap version, the Lambda concurrency quota (and writes `useReservedConcurrency` to `preflight-output.json`), the budget and the billing alarm.
+It checks credentials, region, bootstrap version, the Lambda concurrency quota (and writes `useReservedConcurrency` to `preflight-output.json`), the budget and the billing alarm. CDK reads that file on your next `cdk diff` or `cdk deploy` for the same account and region; a `-c useReservedConcurrency=...` flag overrides it.
 
 ## 5. GitHub OIDC deploy role (CI)
 
-Create an IAM OIDC identity provider for `token.actions.githubusercontent.com` and a role whose trust policy is limited to this repository and the `main` branch / `dev` environment. Start with the minimum needed for `cdk deploy`; M9 replaces it with a least-privilege policy generated from a real deploy. Store the role ARN in the repository variable `AWS_DEPLOY_ROLE_ARN` and the region in `AWS_REGION`.
+Create an IAM OIDC identity provider for `token.actions.githubusercontent.com` and a role whose trust policy is limited to this repository and the `main` branch / `dev` environment. Start with the minimum needed for `cdk deploy`; M9 replaces it with a least-privilege policy generated from a real deploy. Store the role ARN in the repository variable `AWS_DEPLOY_ROLE_ARN` and the region in `AWS_REGION`. Also add the secret `BUDGET_EMAIL` (the deploy job fails without it), and set the variable `USE_RESERVED_CONCURRENCY` to the value preflight reported.
 
 ## 6. First deploy
 
@@ -44,3 +44,5 @@ pnpm --filter @connectflow/cdk exec cdk deploy --all -c budgetEmail=you@example.
 ```
 
 Review the diff first: IAM, removal policies and new resources.
+
+Pass `-c budgetEmail=...` on every later deploy too. A deploy without it removes the CDK-managed budget.
