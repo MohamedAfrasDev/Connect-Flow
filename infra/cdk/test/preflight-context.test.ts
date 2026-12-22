@@ -13,7 +13,9 @@ const quiet = () => {};
 
 describe("preflight context", () => {
   it("uses the result for the same account and region", () => {
-    expect(preflightContext({ account: "111", region: "ap-southeast-1" }, file, quiet)).toEqual({ useReservedConcurrency: true });
+    expect(preflightContext({ account: "111", region: "ap-southeast-1" }, file, quiet)).toEqual({
+      useReservedConcurrency: true,
+    });
   });
 
   it("ignores a result from another account or region", () => {
@@ -22,6 +24,8 @@ describe("preflight context", () => {
   });
 
   it("adds nothing when preflight has not run", () => {
-    expect(preflightContext({ account: "111", region: "ap-southeast-1" }, join(dir, "missing.json"), quiet)).toEqual({});
+    expect(preflightContext({ account: "111", region: "ap-southeast-1" }, join(dir, "missing.json"), quiet)).toEqual(
+      {},
+    );
   });
 });

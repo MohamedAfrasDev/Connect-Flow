@@ -11,4 +11,8 @@ beforeAll(async () => {
   await createTables(client, localTableName);
 }, 60_000);
 
-itemStoreContract("DynamoDB Local", () => new DynamoItemStore(client, localTableName("ControlPlane")), `int-${Date.now()}`);
+itemStoreContract(
+  "DynamoDB Local",
+  () => new DynamoItemStore(client, localTableName("ControlPlane")),
+  `int-${Date.now()}`,
+);

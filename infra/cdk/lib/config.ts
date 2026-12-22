@@ -33,9 +33,12 @@ export function readConfig(node: Construct): PlatformConfig {
 
   const devAuth = asBool(get("devAuth"), false);
   if (devAuth && envName !== "dev") {
-    throw new Error("devAuth may only be enabled for envName=dev (the dev auth stub must never reach demo or production)");
+    throw new Error(
+      "devAuth may only be enabled for envName=dev (the dev auth stub must never reach demo or production)",
+    );
   }
-  const budgetEmail = typeof get("budgetEmail") === "string" && get("budgetEmail") !== "" ? (get("budgetEmail") as string) : undefined;
+  const budgetEmail =
+    typeof get("budgetEmail") === "string" && get("budgetEmail") !== "" ? (get("budgetEmail") as string) : undefined;
 
   return {
     preset,

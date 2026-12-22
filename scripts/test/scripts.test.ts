@@ -34,7 +34,14 @@ describe("preflight", () => {
 
   it("fails when CDK is not bootstrapped and when credentials are missing", async () => {
     expect((await runPreflight(goodProbe({ cdkBootstrapVersion: async () => undefined }), input)).ok).toBe(false);
-    const noCreds = await runPreflight(goodProbe({ identity: async () => { throw new Error("no credentials"); } }), input);
+    const noCreds = await runPreflight(
+      goodProbe({
+        identity: async () => {
+          throw new Error("no credentials");
+        },
+      }),
+      input,
+    );
     expect(noCreds.ok).toBe(false);
     expect(noCreds.results.find((r) => r.id === "budget")?.status).toBe("fail");
   });
@@ -66,7 +73,9 @@ describe("boundary checker", () => {
   });
 
   it("flags forbidden dependency declarations", () => {
-    expect(checkPackageJson("package.json", JSON.stringify({ dependencies: { "@aws-sdk/client-s3": "1" } }), "pure")).toHaveLength(1);
+    expect(
+      checkPackageJson("package.json", JSON.stringify({ dependencies: { "@aws-sdk/client-s3": "1" } }), "pure"),
+    ).toHaveLength(1);
     expect(checkPackageJson("package.json", JSON.stringify({ dependencies: { zod: "1" } }), "pure")).toHaveLength(0);
   });
 });

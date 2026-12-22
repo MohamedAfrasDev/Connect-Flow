@@ -48,7 +48,11 @@ async function guarded(id: string, fn: () => Promise<CheckResult>): Promise<Chec
   try {
     return await fn();
   } catch (error) {
-    return { id, status: "fail", message: `${id} check failed: ${error instanceof Error ? error.message : String(error)}` };
+    return {
+      id,
+      status: "fail",
+      message: `${id} check failed: ${error instanceof Error ? error.message : String(error)}`,
+    };
   }
 }
 
@@ -78,9 +82,18 @@ export async function runPreflight(probe: Probe, input: PreflightInput): Promise
   results.push(
     await guarded("cdk-bootstrap", async () => {
       const v = await probe.cdkBootstrapVersion(input.region);
-      if (v === undefined) return { id: "cdk-bootstrap", status: "fail", message: `CDK is not bootstrapped in ${input.region}; run "cdk bootstrap"` };
+      if (v === undefined)
+        return {
+          id: "cdk-bootstrap",
+          status: "fail",
+          message: `CDK is not bootstrapped in ${input.region}; run "cdk bootstrap"`,
+        };
       if (v < MIN_BOOTSTRAP_VERSION)
-        return { id: "cdk-bootstrap", status: "warn", message: `CDK bootstrap version ${v} is older than ${MIN_BOOTSTRAP_VERSION}; re-run "cdk bootstrap"` };
+        return {
+          id: "cdk-bootstrap",
+          status: "warn",
+          message: `CDK bootstrap version ${v} is older than ${MIN_BOOTSTRAP_VERSION}; re-run "cdk bootstrap"`,
+        };
       return { id: "cdk-bootstrap", status: "pass", message: `CDK bootstrap version ${v}` };
     }),
   );
@@ -88,9 +101,18 @@ export async function runPreflight(probe: Probe, input: PreflightInput): Promise
   results.push(
     await guarded("lambda-quota", async () => {
       quota = await probe.lambdaConcurrencyQuota(input.region);
-      if (quota === undefined) return { id: "lambda-quota", status: "warn", message: "Could not read the Lambda concurrency quota; assuming it is low (no reserved concurrency)" };
+      if (quota === undefined)
+        return {
+          id: "lambda-quota",
+          status: "warn",
+          message: "Could not read the Lambda concurrency quota; assuming it is low (no reserved concurrency)",
+        };
       return quota >= input.reservedConcurrencyThreshold
-        ? { id: "lambda-quota", status: "pass", message: `Lambda concurrency quota ${quota}; reserved concurrency enabled` }
+        ? {
+            id: "lambda-quota",
+            status: "pass",
+            message: `Lambda concurrency quota ${quota}; reserved concurrency enabled`,
+          }
         : {
             id: "lambda-quota",
             status: "warn",
@@ -109,7 +131,8 @@ export async function runPreflight(probe: Probe, input: PreflightInput): Promise
         : {
             id: "budget",
             status: "fail",
-            message: "No AWS Budget with alerts at 25, 50 and 80 percent. Create one before the first deploy (budgets alert but never stop spend)",
+            message:
+              "No AWS Budget with alerts at 25, 50 and 80 percent. Create one before the first deploy (budgets alert but never stop spend)",
           };
     }),
   );
@@ -119,7 +142,11 @@ export async function runPreflight(probe: Probe, input: PreflightInput): Promise
       const n = await probe.billingAlarmCount();
       return n > 0
         ? { id: "billing-alarm", status: "pass", message: `${n} billing alarm(s) found in us-east-1` }
-        : { id: "billing-alarm", status: "warn", message: "No billing alarm in us-east-1 (enable billing alerts and create an EstimatedCharges alarm)" };
+        : {
+            id: "billing-alarm",
+            status: "warn",
+            message: "No billing alarm in us-east-1 (enable billing alerts and create an EstimatedCharges alarm)",
+          };
     }),
   );
 

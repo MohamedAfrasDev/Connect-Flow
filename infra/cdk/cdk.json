@@ -1,14 +1,8 @@
 {
   "app": "tsx bin/app.ts",
   "watch": {
-    "include": [
-      "**"
-    ],
-    "exclude": [
-      "cdk.out",
-      "node_modules",
-      "test"
-    ]
+    "include": ["**"],
+    "exclude": ["cdk.out", "node_modules", "test"]
   },
   "context": {
     "preset": "managed",

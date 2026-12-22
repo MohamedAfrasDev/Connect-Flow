@@ -19,7 +19,11 @@ export function preflightContext(
   warn: (message: string) => void = console.warn,
 ): { useReservedConcurrency?: boolean } {
   if (!existsSync(path)) return {};
-  const out = JSON.parse(readFileSync(path, "utf8")) as { accountId?: string; region?: string; useReservedConcurrency?: unknown };
+  const out = JSON.parse(readFileSync(path, "utf8")) as {
+    accountId?: string;
+    region?: string;
+    useReservedConcurrency?: unknown;
+  };
   if (out.region !== target.region || (target.account !== undefined && out.accountId !== target.account)) {
     warn(`Ignoring ${path}: it was produced for another account or region. Run "pnpm preflight" again.`);
     return {};

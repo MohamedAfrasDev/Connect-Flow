@@ -2,7 +2,11 @@
 import { BudgetsClient, DescribeBudgetsCommand, DescribeNotificationsForBudgetCommand } from "@aws-sdk/client-budgets";
 import { CloudFormationClient, DescribeStacksCommand } from "@aws-sdk/client-cloudformation";
 import { CloudWatchClient, DescribeAlarmsCommand } from "@aws-sdk/client-cloudwatch";
-import { GetAWSDefaultServiceQuotaCommand, GetServiceQuotaCommand, ServiceQuotasClient } from "@aws-sdk/client-service-quotas";
+import {
+  GetAWSDefaultServiceQuotaCommand,
+  GetServiceQuotaCommand,
+  ServiceQuotasClient,
+} from "@aws-sdk/client-service-quotas";
 import { GetCallerIdentityCommand, STSClient } from "@aws-sdk/client-sts";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,7 +24,9 @@ const probe: Probe = {
   },
   async cdkBootstrapVersion(r) {
     try {
-      const out = await new CloudFormationClient({ region: r }).send(new DescribeStacksCommand({ StackName: "CDKToolkit" }));
+      const out = await new CloudFormationClient({ region: r }).send(
+        new DescribeStacksCommand({ StackName: "CDKToolkit" }),
+      );
       const v = out.Stacks?.[0]?.Outputs?.find((o) => o.OutputKey === "BootstrapVersion")?.OutputValue;
       return v ? Number(v) : 0;
     } catch {
@@ -42,13 +48,17 @@ const probe: Probe = {
     const out: Array<{ name: string; thresholds: number[] }> = [];
     for (const b of list.Budgets ?? []) {
       if (!b.BudgetName) continue;
-      const n = await client.send(new DescribeNotificationsForBudgetCommand({ AccountId: accountId, BudgetName: b.BudgetName }));
+      const n = await client.send(
+        new DescribeNotificationsForBudgetCommand({ AccountId: accountId, BudgetName: b.BudgetName }),
+      );
       out.push({ name: b.BudgetName, thresholds: (n.Notifications ?? []).map((x) => x.Threshold ?? 0) });
     }
     return out;
   },
   async billingAlarmCount() {
-    const r = await new CloudWatchClient({ region: "us-east-1" }).send(new DescribeAlarmsCommand({ AlarmTypes: ["MetricAlarm"], MaxRecords: 100 }));
+    const r = await new CloudWatchClient({ region: "us-east-1" }).send(
+      new DescribeAlarmsCommand({ AlarmTypes: ["MetricAlarm"], MaxRecords: 100 }),
+    );
     return (r.MetricAlarms ?? []).filter((a) => a.Namespace === "AWS/Billing").length;
   },
 };

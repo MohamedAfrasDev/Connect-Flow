@@ -72,7 +72,8 @@ export class DataStack extends cdk.Stack {
     });
     cdk.Validations.of(this.artifacts).acknowledge({
       id: "AwsSolutions::AwsSolutions-S1",
-      reason: "Private, TLS-only bucket with no public access; a log bucket adds cost. Revisit in the M8 security review.",
+      reason:
+        "Private, TLS-only bucket with no public access; a log bucket adds cost. Revisit in the M8 security review.",
     });
   }
 }

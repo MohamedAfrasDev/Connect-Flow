@@ -1,10 +1,12 @@
 ## What and why
 
 ## Milestone and spec references
+
 - Milestone: M?
 - Spec sections / feature IDs:
 
 ## Checklist
+
 - [ ] Respects the dependency rule (pure packages import no AWS SDK or `node:*`; services import no HTTP/tRPC/AWS)
 - [ ] Tenant-owned data is reached through `OrgScope`
 - [ ] No secrets, tokens or payloads in logs

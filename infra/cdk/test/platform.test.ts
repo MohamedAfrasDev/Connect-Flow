@@ -22,7 +22,7 @@ describe("preset isolation (amendment A1 #8)", () => {
     for (const [name, template] of Object.entries(templates)) {
       const json = JSON.stringify(template.toJSON());
       // No FIFO queues, schedulers or schedule groups anywhere in the managed preset.
-      expect(json, name).not.toContain("\"FifoQueue\":true");
+      expect(json, name).not.toContain('"FifoQueue":true');
       expect(json, name).not.toContain("AWS::Scheduler::");
       expect(json, name).not.toContain("native-runtime");
     }
@@ -145,7 +145,9 @@ describe("config guards", () => {
 
   it("retains stateful resources outside disposable environments", () => {
     const { templates } = synth({ envName: "prod" });
-    const tables = Object.values(templates["connectflow-prod-data"]!.findResources("AWS::DynamoDB::GlobalTable")) as any[];
+    const tables = Object.values(
+      templates["connectflow-prod-data"]!.findResources("AWS::DynamoDB::GlobalTable"),
+    ) as any[];
     expect(tables.every((t) => t.DeletionPolicy === "Retain")).toBe(true);
   });
 });

@@ -29,23 +29,14 @@ export class InMemoryItemStore implements TenantItemStore {
     return this.items.get(compositeKey(key))?.item;
   }
 
-  async put(
-    scope: OrgScope,
-    key: ItemKey,
-    item: StoredItem,
-    options?: { ifNotExists?: boolean },
-  ): Promise<void> {
+  async put(scope: OrgScope, key: ItemKey, item: StoredItem, options?: { ifNotExists?: boolean }): Promise<void> {
     assertInScope(scope, key);
     const id = compositeKey(key);
     if (options?.ifNotExists && this.items.has(id)) throw new ConditionFailedError();
     this.items.set(id, { key, item });
   }
 
-  async query(
-    scope: OrgScope,
-    pk: string,
-    skPrefix: string,
-  ): Promise<Array<{ key: ItemKey; item: StoredItem }>> {
+  async query(scope: OrgScope, pk: string, skPrefix: string): Promise<Array<{ key: ItemKey; item: StoredItem }>> {
     assertInScope(scope, { pk, sk: "" });
     return [...this.items.values()]
       .filter((e) => e.key.pk === pk && e.key.sk.startsWith(skPrefix))

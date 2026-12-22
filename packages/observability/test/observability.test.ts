@@ -30,7 +30,7 @@ describe("redact", () => {
   });
 
   it("ignores secrets shorter than 4 characters to avoid mangling logs", () => {
-    expect((redact("a b c", { secrets: ["a"] }) as string)).toBe("a b c");
+    expect(redact("a b c", { secrets: ["a"] }) as string).toBe("a b c");
   });
 
   it("survives cycles and errors", () => {

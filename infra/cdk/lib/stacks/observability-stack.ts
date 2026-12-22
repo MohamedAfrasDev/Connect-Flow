@@ -48,8 +48,14 @@ export class ObservabilityStack extends cdk.Stack {
 
     const dashboard = new cloudwatch.Dashboard(this, "Dashboard", { dashboardName: `connectflow-${config.envName}` });
     dashboard.addWidgets(
-      new cloudwatch.GraphWidget({ title: "Lambda errors", left: props.compute.functions.map((f) => f.metricErrors()) }),
-      new cloudwatch.GraphWidget({ title: "Lambda duration p95", left: props.compute.functions.map((f) => f.metricDuration({ statistic: "p95" })) }),
+      new cloudwatch.GraphWidget({
+        title: "Lambda errors",
+        left: props.compute.functions.map((f) => f.metricErrors()),
+      }),
+      new cloudwatch.GraphWidget({
+        title: "Lambda duration p95",
+        left: props.compute.functions.map((f) => f.metricDuration({ statistic: "p95" })),
+      }),
       new cloudwatch.GraphWidget({ title: "API 5xx", left: [api5xx] }),
     );
   }

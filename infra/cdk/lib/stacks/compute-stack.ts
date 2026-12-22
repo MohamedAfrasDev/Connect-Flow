@@ -25,7 +25,10 @@ export class ComputeStack extends cdk.Stack {
     super(scope, id, props);
 
     const make = (name: string, role: iam.Role, env: Record<string, string>) => {
-      const logGroup = new logs.LogGroup(this, `${name}Logs`, { retention: logs.RetentionDays.ONE_WEEK, removalPolicy: cdk.RemovalPolicy.DESTROY });
+      const logGroup = new logs.LogGroup(this, `${name}Logs`, {
+        retention: logs.RetentionDays.ONE_WEEK,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      });
       // Scoped to this function's own log group instead of the AWS managed basic execution policy.
       logGroup.grantWrite(role);
       const fn = new lambda.Function(this, name, {
@@ -71,17 +74,29 @@ export class ComputeStack extends cdk.Stack {
     this.functions = [this.controlApi, this.http];
 
     for (const f of this.functions) {
-      cdk.Validations.of(f).acknowledge({ id: "AwsSolutions::AwsSolutions-L1", reason: "Node 24 matches CI; move to a newer runtime once it is verified in the target region." });
+      cdk.Validations.of(f).acknowledge({
+        id: "AwsSolutions::AwsSolutions-L1",
+        reason: "Node 24 matches CI; move to a newer runtime once it is verified in the target region.",
+      });
     }
 
     // Active tracing adds X-Ray write actions, which have no resource-level scoping.
     for (const r of [controlRole, httpRole]) {
-      cdk.Validations.of(r).acknowledge({ id: "AwsSolutions::AwsSolutions-IAM5[Resource::*]", reason: "X-Ray PutTraceSegments does not support resource ARNs." });
+      cdk.Validations.of(r).acknowledge({
+        id: "AwsSolutions::AwsSolutions-IAM5[Resource::*]",
+        reason: "X-Ray PutTraceSegments does not support resource ARNs.",
+      });
     }
     // The CDK grant for a table encrypted with the environment key uses these action families.
     cdk.Validations.of(controlRole).acknowledge(
-      { id: "AwsSolutions::AwsSolutions-IAM5[Action::kms:ReEncrypt*]", reason: "Scoped to the single environment key." },
-      { id: "AwsSolutions::AwsSolutions-IAM5[Action::kms:GenerateDataKey*]", reason: "Scoped to the single environment key." },
+      {
+        id: "AwsSolutions::AwsSolutions-IAM5[Action::kms:ReEncrypt*]",
+        reason: "Scoped to the single environment key.",
+      },
+      {
+        id: "AwsSolutions::AwsSolutions-IAM5[Action::kms:GenerateDataKey*]",
+        reason: "Scoped to the single environment key.",
+      },
     );
   }
 }

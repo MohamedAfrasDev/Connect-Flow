@@ -7,12 +7,7 @@ export interface ItemKey {
 }
 
 /** Table names are logical; CDK maps them to physical names. */
-export type TableName =
-  | "ControlPlane"
-  | "Executions"
-  | "Credentials"
-  | "Delivery"
-  | "Realtime";
+export type TableName = "ControlPlane" | "Executions" | "Credentials" | "Delivery" | "Realtime";
 
 const seg = assertKeySegment;
 

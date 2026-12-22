@@ -1,0 +1,9 @@
+# Written by turbo
+AGENTS.md
+# The source specification is kept as authored
+DOC.md
+docs/specification.md
+# Generated
+pnpm-lock.yaml
+next-env.d.ts
+cdk.out

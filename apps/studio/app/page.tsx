@@ -6,8 +6,8 @@ export default function Home() {
     <main id="main" className="landing">
       <h1>ConnectFlow Studio</h1>
       <p className="muted">
-        Typed visual workflows compiled to AWS Step Functions. Sign-in arrives in milestone M3; until then
-        use the demo organization.
+        Typed visual workflows compiled to AWS Step Functions. Sign-in arrives in milestone M3; until then use the demo
+        organization.
       </p>
       <p>
         <ApiStatus />

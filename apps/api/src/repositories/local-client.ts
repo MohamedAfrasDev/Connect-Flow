@@ -13,5 +13,9 @@ export function createLocalDynamoClient(endpoint = "http://localhost:8000"): Dyn
   if (!LOOPBACK.has(new URL(endpoint).hostname)) {
     throw new Error(`DynamoDB Local endpoint must be on this machine, got ${endpoint}`);
   }
-  return new DynamoDBClient({ endpoint, region: "local", credentials: { accessKeyId: "local", secretAccessKey: "local" } });
+  return new DynamoDBClient({
+    endpoint,
+    region: "local",
+    credentials: { accessKeyId: "local", secretAccessKey: "local" },
+  });
 }

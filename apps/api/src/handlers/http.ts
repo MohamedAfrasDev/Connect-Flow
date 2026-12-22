@@ -5,7 +5,9 @@ import { buildContext } from "../trpc/context.js";
 
 const container = createContainer(process.env);
 
-type Route = (event: APIGatewayProxyEventV2) => APIGatewayProxyStructuredResultV2 | Promise<APIGatewayProxyStructuredResultV2>;
+type Route = (
+  event: APIGatewayProxyEventV2,
+) => APIGatewayProxyStructuredResultV2 | Promise<APIGatewayProxyStructuredResultV2>;
 
 function json(statusCode: number, body: unknown, correlationId: string): APIGatewayProxyStructuredResultV2 {
   return {
@@ -21,7 +23,11 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
   const key = event.routeKey; // for example "POST /v1/webhooks/{publicId}"
 
   const notImplemented: Route = () =>
-    json(501, errorBody("NOT_IMPLEMENTED", "This route arrives in a later milestone", ctx.correlationId), ctx.correlationId);
+    json(
+      501,
+      errorBody("NOT_IMPLEMENTED", "This route arrives in a later milestone", ctx.correlationId),
+      ctx.correlationId,
+    );
 
   const routes: Record<string, Route> = {
     "GET /v1/health": () => json(200, container.services.health.ping(), ctx.correlationId),

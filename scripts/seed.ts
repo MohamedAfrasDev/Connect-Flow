@@ -11,4 +11,8 @@ const store = memory
 
 const created = await seedDemoOrg(store);
 const where = memory ? "memory (nothing is kept)" : "DynamoDB Local";
-console.log(created.length ? `Seeded ${created.join(" and ")} of "${DEMO_ORG_ID}" in ${where}.` : `"${DEMO_ORG_ID}" already seeded.`);
+console.log(
+  created.length
+    ? `Seeded ${created.join(" and ")} of "${DEMO_ORG_ID}" in ${where}.`
+    : `"${DEMO_ORG_ID}" already seeded.`,
+);

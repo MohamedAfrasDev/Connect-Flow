@@ -32,7 +32,8 @@ describe("context", () => {
   });
 });
 
-const event = (routeKey: string): APIGatewayProxyEventV2 => ({ routeKey, headers: {} }) as unknown as APIGatewayProxyEventV2;
+const event = (routeKey: string): APIGatewayProxyEventV2 =>
+  ({ routeKey, headers: {} }) as unknown as APIGatewayProxyEventV2;
 
 describe("plain HTTP handler", () => {
   it("serves health", async () => {

@@ -18,26 +18,26 @@ Priority labels (§01): **Core** = usable platform, **Flagship** = portfolio sho
 
 The repo is a fresh `create-turbo` scaffold plus `docs/specification.md`.
 
-| Found | Spec target (§25) | Decision |
-| --- | --- | --- |
-| npm workspaces, `package-lock.json`, `devEngines.packageManager = npm` | pnpm workspaces | **D-1: migrate to pnpm in M0** (spec, CI, and every `pnpm ...` command in §23 assume it). Remove `package-lock.json`, add `pnpm-workspace.yaml`, set `packageManager`. |
-| `apps/web` (Next 16, React 19) | `apps/studio` | Rename to `apps/studio` in M0. |
-| `apps/docs` (second Next app) | not in layout | Delete in M0. Documentation lives in the root `docs/` folder as markdown. |
-| `packages/ui`, `packages/eslint-config`, `packages/typescript-config` | not listed | Keep. `ui` becomes the shared shadcn/Radix component package, the two configs are used by every package. |
-| TypeScript 7.0.2, Node >= 24 | not specified | Keep. M0 verifies Vitest, CDK, tRPC and Next work with it, and records the result in the verification log. If one does not, pin the TypeScript version the toolchain needs for that package and write an ADR. |
-| Turborepo | Turborepo | `AGENTS.md` requires reading the installed turbo docs (`node_modules/turbo/docs/README.md`) before touching `turbo.json`. Do this first in M0. |
-| No `apps/api`, `infra/`, `scripts/`, 12 domain packages | listed in §25 | Created in M0. |
+| Found                                                                  | Spec target (§25) | Decision                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| npm workspaces, `package-lock.json`, `devEngines.packageManager = npm` | pnpm workspaces   | **D-1: migrate to pnpm in M0** (spec, CI, and every `pnpm ...` command in §23 assume it). Remove `package-lock.json`, add `pnpm-workspace.yaml`, set `packageManager`.                                        |
+| `apps/web` (Next 16, React 19)                                         | `apps/studio`     | Rename to `apps/studio` in M0.                                                                                                                                                                                |
+| `apps/docs` (second Next app)                                          | not in layout     | Delete in M0. Documentation lives in the root `docs/` folder as markdown.                                                                                                                                     |
+| `packages/ui`, `packages/eslint-config`, `packages/typescript-config`  | not listed        | Keep. `ui` becomes the shared shadcn/Radix component package, the two configs are used by every package.                                                                                                      |
+| TypeScript 7.0.2, Node >= 24                                           | not specified     | Keep. M0 verifies Vitest, CDK, tRPC and Next work with it, and records the result in the verification log. If one does not, pin the TypeScript version the toolchain needs for that package and write an ADR. |
+| Turborepo                                                              | Turborepo         | `AGENTS.md` requires reading the installed turbo docs (`node_modules/turbo/docs/README.md`) before touching `turbo.json`. Do this first in M0.                                                                |
+| No `apps/api`, `infra/`, `scripts/`, 12 domain packages                | listed in §25     | Created in M0.                                                                                                                                                                                                |
 
 Other decisions fixed at plan time (each gets an ADR in M0):
 
-| ID | Decision | Rationale |
-| --- | --- | --- |
-| D-2 | Local emulation: in-memory adapters for unit tests and local mode, DynamoDB Local + ElasticMQ (SQS) + MinIO (S3) in Docker for integration tests, a personal sandbox stack for real-AWS tests | Matches §23. Avoids LocalStack licensing and drift. |
-| D-3 | tRPC v11 on one Lambda via the AWS Lambda adapter, plain handlers for webhooks, approvals, OAuth callbacks (§08, A2) | ADR-021. |
-| D-4 | Cognito + hosted-UI-free custom forms using Amplify Auth client or `amazon-cognito-identity-js`; the API verifies JWTs itself | Keeps the auth UI inside the Studio design system. |
-| D-5 | Expression language: custom Pratt grammar, not JSONata (§26 open decision, due before M1 exit) | Full control of semantics and bounds. Record as ADR-022. |
-| D-6 | Studio state: command-pattern store with undo on Zustand (§26 open decision, due at start of M3) | Spec already requires a command engine as the only graph mutator. ADR-023. |
-| D-7 | Region default `ap-southeast-1`, configurable (§06) | As spec. |
+| ID  | Decision                                                                                                                                                                                      | Rationale                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| D-2 | Local emulation: in-memory adapters for unit tests and local mode, DynamoDB Local + ElasticMQ (SQS) + MinIO (S3) in Docker for integration tests, a personal sandbox stack for real-AWS tests | Matches §23. Avoids LocalStack licensing and drift.                        |
+| D-3 | tRPC v11 on one Lambda via the AWS Lambda adapter, plain handlers for webhooks, approvals, OAuth callbacks (§08, A2)                                                                          | ADR-021.                                                                   |
+| D-4 | Cognito + hosted-UI-free custom forms using Amplify Auth client or `amazon-cognito-identity-js`; the API verifies JWTs itself                                                                 | Keeps the auth UI inside the Studio design system.                         |
+| D-5 | Expression language: custom Pratt grammar, not JSONata (§26 open decision, due before M1 exit)                                                                                                | Full control of semantics and bounds. Record as ADR-022.                   |
+| D-6 | Studio state: command-pattern store with undo on Zustand (§26 open decision, due at start of M3)                                                                                              | Spec already requires a command engine as the only graph mutator. ADR-023. |
+| D-7 | Region default `ap-southeast-1`, configurable (§06)                                                                                                                                           | As spec.                                                                   |
 
 ### Spec inconsistencies noticed while planning
 
@@ -55,19 +55,19 @@ Flagged so they do not surprise anyone later. None changes the plan, each has a 
 
 Durations are the spec's estimates at 15 to 20 hours per week (§25). Cumulative weeks assume phases run strictly in order.
 
-| Phase | Name | Doc | Weeks | Cumulative | Exit criterion (from spec) |
-| --- | --- | --- | --- | --- | --- |
-| M0 | Foundation | [phase-00](phase-00-foundation.md) | 2 to 3 | 2 to 3 | A fresh clone deploys an empty stack and passes CI |
-| M1 | Language, graph model and IR | [phase-01](phase-01-language-graph-ir.md) | 4 to 5 | 6 to 8 | Valid and invalid corpora pass; `E-STRUCT-001` and `W-TYPE-UNKNOWN` covered; spike runs a sequence, a choice and a parallel block |
-| M2 | Step Functions compiler and thin flow | [phase-02](phase-02-step-functions-thin-flow.md) | 3 to 4 | 9 to 12 | A workflow runs end to end on Step Functions; the lost-response publication test passes |
-| M3 | Studio and publishing | [phase-03](phase-03-studio-publishing.md) | 5 to 6 | 14 to 18 | Author, publish and run a workflow from the browser |
-| M4 | Connectors and credentials | [phase-04](phase-04-connectors-credentials.md) | 3 to 4 | 17 to 22 | Credential and SSRF suites pass; an approval survives a long wait |
-| M5 | Explorer and realtime | [phase-05](phase-05-explorer-realtime.md) | 3 to 4 | 20 to 26 | Reconnect catch-up test passes; a usable platform demo is recorded |
-| M6 | Experimental native runtime | [phase-06](phase-06-native-runtime.md) | 7 to 9 | 27 to 35 | Required experimental capabilities pass; the replay test passes |
-| M7 | Failure recovery and parity | [phase-07](phase-07-recovery-parity.md) | 3 to 4 | 30 to 39 | Chaos experiments recorded; parity suite passes on a defined workflow set |
-| M8 | Security audit and benchmarks | [phase-08](phase-08-security-benchmarks.md) | 3 to 4 | 33 to 43 | Raw results, hypotheses answered honestly, a runtime selection guide |
-| M9 | Delivery | [phase-09](phase-09-delivery.md) | 2 to 3 | 35 to 46 | Fresh-account deploy and teardown recorded |
-| M10 | Stretch | [phase-10](phase-10-stretch.md) | open | n/a | Optional |
+| Phase | Name                                  | Doc                                              | Weeks  | Cumulative | Exit criterion (from spec)                                                                                                        |
+| ----- | ------------------------------------- | ------------------------------------------------ | ------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| M0    | Foundation                            | [phase-00](phase-00-foundation.md)               | 2 to 3 | 2 to 3     | A fresh clone deploys an empty stack and passes CI                                                                                |
+| M1    | Language, graph model and IR          | [phase-01](phase-01-language-graph-ir.md)        | 4 to 5 | 6 to 8     | Valid and invalid corpora pass; `E-STRUCT-001` and `W-TYPE-UNKNOWN` covered; spike runs a sequence, a choice and a parallel block |
+| M2    | Step Functions compiler and thin flow | [phase-02](phase-02-step-functions-thin-flow.md) | 3 to 4 | 9 to 12    | A workflow runs end to end on Step Functions; the lost-response publication test passes                                           |
+| M3    | Studio and publishing                 | [phase-03](phase-03-studio-publishing.md)        | 5 to 6 | 14 to 18   | Author, publish and run a workflow from the browser                                                                               |
+| M4    | Connectors and credentials            | [phase-04](phase-04-connectors-credentials.md)   | 3 to 4 | 17 to 22   | Credential and SSRF suites pass; an approval survives a long wait                                                                 |
+| M5    | Explorer and realtime                 | [phase-05](phase-05-explorer-realtime.md)        | 3 to 4 | 20 to 26   | Reconnect catch-up test passes; a usable platform demo is recorded                                                                |
+| M6    | Experimental native runtime           | [phase-06](phase-06-native-runtime.md)           | 7 to 9 | 27 to 35   | Required experimental capabilities pass; the replay test passes                                                                   |
+| M7    | Failure recovery and parity           | [phase-07](phase-07-recovery-parity.md)          | 3 to 4 | 30 to 39   | Chaos experiments recorded; parity suite passes on a defined workflow set                                                         |
+| M8    | Security audit and benchmarks         | [phase-08](phase-08-security-benchmarks.md)      | 3 to 4 | 33 to 43   | Raw results, hypotheses answered honestly, a runtime selection guide                                                              |
+| M9    | Delivery                              | [phase-09](phase-09-delivery.md)                 | 2 to 3 | 35 to 46   | Fresh-account deploy and teardown recorded                                                                                        |
+| M10   | Stretch                               | [phase-10](phase-10-stretch.md)                  | open   | n/a        | Optional                                                                                                                          |
 
 Plan on 38 to 44 weeks.
 
@@ -102,58 +102,58 @@ Real dependencies worth knowing:
 
 ### Studio (§02)
 
-| ID | Priority | Capability | Built in | Notes |
-| --- | --- | --- | --- | --- |
-| ST-01 | Core | Canvas | M3 | |
-| ST-02 | Core | Node library | M3 | Static registry in M3, registry-driven in M4 |
-| ST-03 | Core | Inspector | M3 | Credential selector wired in M4 |
-| ST-04 | Core | Typed ports and structure rules | M1 (rules), M3 (live UI) | `E-STRUCT-001`, `W-TYPE-UNKNOWN` |
-| ST-05 | Core | Draft lifecycle | M2 (API, optimistic revision), M3 (autosave, IndexedDB, conflict UI) | |
-| ST-06 | Core | Validation | M1 (compiler), M3 (worker, problems panel) | |
-| ST-07 | Flagship | Expression editor | M1 (language), M3 (Monaco) | |
-| ST-08 | Flagship | Editor history | M3 | |
-| ST-09 | Flagship | Graph layout | M3 | |
-| ST-10 | Flagship | Debug overlay | M5 | |
-| ST-11 | Flagship | Version diff | M1 (semantic diff), M3 (UI) | |
-| ST-12 | Stretch | Advanced debugging | M10 | |
-| ST-13 | Stretch | Collaboration (Yjs) | M10 | |
+| ID    | Priority | Capability                      | Built in                                                             | Notes                                        |
+| ----- | -------- | ------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| ST-01 | Core     | Canvas                          | M3                                                                   |                                              |
+| ST-02 | Core     | Node library                    | M3                                                                   | Static registry in M3, registry-driven in M4 |
+| ST-03 | Core     | Inspector                       | M3                                                                   | Credential selector wired in M4              |
+| ST-04 | Core     | Typed ports and structure rules | M1 (rules), M3 (live UI)                                             | `E-STRUCT-001`, `W-TYPE-UNKNOWN`             |
+| ST-05 | Core     | Draft lifecycle                 | M2 (API, optimistic revision), M3 (autosave, IndexedDB, conflict UI) |                                              |
+| ST-06 | Core     | Validation                      | M1 (compiler), M3 (worker, problems panel)                           |                                              |
+| ST-07 | Flagship | Expression editor               | M1 (language), M3 (Monaco)                                           |                                              |
+| ST-08 | Flagship | Editor history                  | M3                                                                   |                                              |
+| ST-09 | Flagship | Graph layout                    | M3                                                                   |                                              |
+| ST-10 | Flagship | Debug overlay                   | M5                                                                   |                                              |
+| ST-11 | Flagship | Version diff                    | M1 (semantic diff), M3 (UI)                                          |                                              |
+| ST-12 | Stretch  | Advanced debugging              | M10                                                                  |                                              |
+| ST-13 | Stretch  | Collaboration (Yjs)             | M10                                                                  |                                              |
 
 ### Management and integrations (§03)
 
-| ID | Priority | Capability | Built in |
-| --- | --- | --- | --- |
-| MG-01 | Core | Identity and tenants | M3 |
-| MG-02 | Core | Workflow library | M3 |
-| MG-03 | Core | Publishing | M2 (backend), M3 (UI) |
-| MG-04 | Core | Version history | M2 (records), M3 (UI, republish) |
-| MG-05 | Core | Manual trigger | M2 |
-| MG-06 | Core | Webhook trigger | M2 |
-| MG-07 | Flagship | Scheduled trigger | M4 |
-| MG-08 | Core | Credentials | M4 |
-| MG-09 | Flagship | Connector framework | M2 (minimal contract), M4 (full SDK) |
-| MG-10 | Flagship | Starter connectors | M2 (JSON transform, mock order API), M4 (HTTP, S3, one of GitHub or Slack) |
-| MG-11 | Flagship | Import and export | M3 |
-| MG-12 | Flagship | Audit and roles | M3 (roles, audit records), M4 (credential audit), M7 (reconciliation audit) |
-| MG-13 | Stretch | Sub-workflows | M10 |
+| ID    | Priority | Capability           | Built in                                                                    |
+| ----- | -------- | -------------------- | --------------------------------------------------------------------------- |
+| MG-01 | Core     | Identity and tenants | M3                                                                          |
+| MG-02 | Core     | Workflow library     | M3                                                                          |
+| MG-03 | Core     | Publishing           | M2 (backend), M3 (UI)                                                       |
+| MG-04 | Core     | Version history      | M2 (records), M3 (UI, republish)                                            |
+| MG-05 | Core     | Manual trigger       | M2                                                                          |
+| MG-06 | Core     | Webhook trigger      | M2                                                                          |
+| MG-07 | Flagship | Scheduled trigger    | M4                                                                          |
+| MG-08 | Core     | Credentials          | M4                                                                          |
+| MG-09 | Flagship | Connector framework  | M2 (minimal contract), M4 (full SDK)                                        |
+| MG-10 | Flagship | Starter connectors   | M2 (JSON transform, mock order API), M4 (HTTP, S3, one of GitHub or Slack)  |
+| MG-11 | Flagship | Import and export    | M3                                                                          |
+| MG-12 | Flagship | Audit and roles      | M3 (roles, audit records), M4 (credential audit), M7 (reconciliation audit) |
+| MG-13 | Stretch  | Sub-workflows        | M10                                                                         |
 
 ### Execution and operations (§04)
 
-| ID | Priority | Capability | Built in |
-| --- | --- | --- | --- |
-| EX-01 | Core | Managed runtime | M2 |
-| EX-02 | Experimental | Native runtime | M6 |
-| EX-03 | Core | Sequence and choice | M2 |
-| EX-04 | Flagship | Parallel and join | M2 (ASL), M6 (native) |
-| EX-05 | Flagship | Bounded iteration | M2 (ASL Map), M6 (native expansion) |
-| EX-06 | Flagship | Wait and approval | M2 (Wait), M4 (approval), M6 (native timers and approvals) |
-| EX-07 | Core | Retries and timeouts | M2 (ASL Retry), M6 (native retry) |
-| EX-08 | Experimental | Recovery and cancellation | M6 (core), M7 (sweeps, unknown outcome, chaos) |
-| EX-09 | Core | Execution explorer | M2 (minimal viewer), M5 (full) |
-| EX-10 | Flagship | Live updates | M5 |
-| EX-11 | Flagship | Operations | M5 (dashboards, DLQ view), M7 (native sweeps metrics), M8 (cost) |
-| EX-12 | Flagship | Runtime comparison | M7 (parity), M8 (comparison UI and report) |
-| EX-13 | Stretch | Advanced policies | M10 |
-| EX-14 | Flagship | BYOC distribution | M0 (preflight, presets), M9 (deploy, cleanup, demo) |
+| ID    | Priority     | Capability                | Built in                                                         |
+| ----- | ------------ | ------------------------- | ---------------------------------------------------------------- |
+| EX-01 | Core         | Managed runtime           | M2                                                               |
+| EX-02 | Experimental | Native runtime            | M6                                                               |
+| EX-03 | Core         | Sequence and choice       | M2                                                               |
+| EX-04 | Flagship     | Parallel and join         | M2 (ASL), M6 (native)                                            |
+| EX-05 | Flagship     | Bounded iteration         | M2 (ASL Map), M6 (native expansion)                              |
+| EX-06 | Flagship     | Wait and approval         | M2 (Wait), M4 (approval), M6 (native timers and approvals)       |
+| EX-07 | Core         | Retries and timeouts      | M2 (ASL Retry), M6 (native retry)                                |
+| EX-08 | Experimental | Recovery and cancellation | M6 (core), M7 (sweeps, unknown outcome, chaos)                   |
+| EX-09 | Core         | Execution explorer        | M2 (minimal viewer), M5 (full)                                   |
+| EX-10 | Flagship     | Live updates              | M5                                                               |
+| EX-11 | Flagship     | Operations                | M5 (dashboards, DLQ view), M7 (native sweeps metrics), M8 (cost) |
+| EX-12 | Flagship     | Runtime comparison        | M7 (parity), M8 (comparison UI and report)                       |
+| EX-13 | Stretch      | Advanced policies         | M10                                                              |
+| EX-14 | Flagship     | BYOC distribution         | M0 (preflight, presets), M9 (deploy, cleanup, demo)              |
 
 ---
 
@@ -161,48 +161,48 @@ Real dependencies worth knowing:
 
 ### Architectural invariants (§05)
 
-| # | Invariant | Introduced | Proven by |
-| --- | --- | --- | --- |
-| 1 | One orchestration owner per execution | M2 (router pins runtime) | M7 parity and chaos |
-| 2 | Published versions, artifacts, deployments immutable | M2 | Lost-response and connector-v2-mid-run tests (M2) |
-| 3 | No execution depends on a browser connection | M2 | M5 reconnect test |
-| 4 | No state only in memory; transitions persisted first | M6 | Replay test (M6) |
-| 5 | Queue delivery is not the source of truth | M2 (execution-requests), M6 | Chaos duplicates (M7) |
-| 6 | Explicit side-effect policy per external operation | M2 (effect types), M4 (enforced) | M4 unknown-outcome test |
-| 7 | Tenant-scoped authorization everywhere | M0 (repo interface), M3 | M3 and M8 cross-tenant suites |
-| 8 | Read models are projections, re-validated before action | M2 | M5 projector tests |
-| 9 | Leases and fences protect internal state only | M6 | M6 stale-result tests, M7 chaos |
+| #   | Invariant                                               | Introduced                       | Proven by                                         |
+| --- | ------------------------------------------------------- | -------------------------------- | ------------------------------------------------- |
+| 1   | One orchestration owner per execution                   | M2 (router pins runtime)         | M7 parity and chaos                               |
+| 2   | Published versions, artifacts, deployments immutable    | M2                               | Lost-response and connector-v2-mid-run tests (M2) |
+| 3   | No execution depends on a browser connection            | M2                               | M5 reconnect test                                 |
+| 4   | No state only in memory; transitions persisted first    | M6                               | Replay test (M6)                                  |
+| 5   | Queue delivery is not the source of truth               | M2 (execution-requests), M6      | Chaos duplicates (M7)                             |
+| 6   | Explicit side-effect policy per external operation      | M2 (effect types), M4 (enforced) | M4 unknown-outcome test                           |
+| 7   | Tenant-scoped authorization everywhere                  | M0 (repo interface), M3          | M3 and M8 cross-tenant suites                     |
+| 8   | Read models are projections, re-validated before action | M2                               | M5 projector tests                                |
+| 9   | Leases and fences protect internal state only           | M6                               | M6 stale-result tests, M7 chaos                   |
 
 ### Acceptance criteria (§21) to phase
 
-| Area | First passes in | Final evidence in |
-| --- | --- | --- |
-| Compiler | M1 | M2 (golden ASL), M6 (golden native plans) |
-| Typing | M1 (compile), M2 (runtime `SCHEMA_VIOLATION`) | M7 parity |
-| Expressions (three hosts identical) | M1 (corpus), M2 (evaluator Lambda), M6 (native worker) | M7 differential run |
-| Reducer | M6 | M7 |
-| Idempotency | M2 (webhook, start) | M7 chaos |
-| Leases and fencing | M6 | M7 |
-| Timers | M6 | M7 |
-| Capacity | M6 | M7 (race, drift), M8 (under load) |
-| Security | M3, M4, M5, M6 (per gate) | M8 audit |
-| Realtime | M5 | M5 |
-| Runtime parity | M7 | M8 |
-| Cost | M8 | M8 |
-| Deployment | M0 (empty stack) | M9 (fresh account) |
+| Area                                | First passes in                                        | Final evidence in                         |
+| ----------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| Compiler                            | M1                                                     | M2 (golden ASL), M6 (golden native plans) |
+| Typing                              | M1 (compile), M2 (runtime `SCHEMA_VIOLATION`)          | M7 parity                                 |
+| Expressions (three hosts identical) | M1 (corpus), M2 (evaluator Lambda), M6 (native worker) | M7 differential run                       |
+| Reducer                             | M6                                                     | M7                                        |
+| Idempotency                         | M2 (webhook, start)                                    | M7 chaos                                  |
+| Leases and fencing                  | M6                                                     | M7                                        |
+| Timers                              | M6                                                     | M7                                        |
+| Capacity                            | M6                                                     | M7 (race, drift), M8 (under load)         |
+| Security                            | M3, M4, M5, M6 (per gate)                              | M8 audit                                  |
+| Realtime                            | M5                                                     | M5                                        |
+| Runtime parity                      | M7                                                     | M8                                        |
+| Cost                                | M8                                                     | M8                                        |
+| Deployment                          | M0 (empty stack)                                       | M9 (fresh account)                        |
 
 ### Amendment A1 and A2 "resolve before" schedule (§Appendix)
 
-| Item | Resolve before | Phase doc where it is handled |
-| --- | --- | --- |
-| Deployment versioning (A1 #3) and managed concurrency (A1 #4) | Start of M2 | M2 |
-| Side-effect policy / retry matrix (A1 #5) | First non-idempotent connector (M2 to M4) | M2 design, M4 enforcement |
-| Managed unknown-outcome recovery (A1 #6) | M4 closes | M4 |
-| Managed reconciliation | M4 closes | M4 |
-| Event identity `revision:ordinal` (A1 #7) | Start of M5 | M5 |
-| Preset isolation (A1 #8) | M0, and again at M6 | M0, M6 |
-| Capacity reservations (A1 #1), consolidated state tables (A1 #2) | Start of M6 | M6 |
-| API framework tRPC, cold-start budget, CI import checks (A2) | M0 | M0 |
+| Item                                                             | Resolve before                            | Phase doc where it is handled |
+| ---------------------------------------------------------------- | ----------------------------------------- | ----------------------------- |
+| Deployment versioning (A1 #3) and managed concurrency (A1 #4)    | Start of M2                               | M2                            |
+| Side-effect policy / retry matrix (A1 #5)                        | First non-idempotent connector (M2 to M4) | M2 design, M4 enforcement     |
+| Managed unknown-outcome recovery (A1 #6)                         | M4 closes                                 | M4                            |
+| Managed reconciliation                                           | M4 closes                                 | M4                            |
+| Event identity `revision:ordinal` (A1 #7)                        | Start of M5                               | M5                            |
+| Preset isolation (A1 #8)                                         | M0, and again at M6                       | M0, M6                        |
+| Capacity reservations (A1 #1), consolidated state tables (A1 #2) | Start of M6                               | M6                            |
+| API framework tRPC, cold-start budget, CI import checks (A2)     | M0                                        | M0                            |
 
 ---
 
@@ -284,15 +284,15 @@ Every phase doc has: Goal and exit criteria, Scope in, Scope out, Spec reference
 
 ## 8. Open decisions timeline (§26)
 
-| Decision | Options | Decide at | Plan default |
-| --- | --- | --- | --- |
-| Package manager | npm vs pnpm | M0 start | pnpm (D-1) |
-| Expression language surface | JSONata-like vs custom grammar | Before M1 exit | Custom (D-5) |
-| Studio state library | Zustand slices vs command-pattern store | Start of M3 | Command-pattern on Zustand (D-6) |
-| Collaborative editing | Skip, Yjs presence, full CRDT | After M5, only if time remains | Skip until M10 |
-| Additional connectors | Slack, email, database | After M8 | M10 |
-| Multi-region | Out of scope | Not planned | Document a restore drill |
-| Untrusted code execution | Deferred | Not planned | Out of scope |
+| Decision                    | Options                                 | Decide at                      | Plan default                     |
+| --------------------------- | --------------------------------------- | ------------------------------ | -------------------------------- |
+| Package manager             | npm vs pnpm                             | M0 start                       | pnpm (D-1)                       |
+| Expression language surface | JSONata-like vs custom grammar          | Before M1 exit                 | Custom (D-5)                     |
+| Studio state library        | Zustand slices vs command-pattern store | Start of M3                    | Command-pattern on Zustand (D-6) |
+| Collaborative editing       | Skip, Yjs presence, full CRDT           | After M5, only if time remains | Skip until M10                   |
+| Additional connectors       | Slack, email, database                  | After M8                       | M10                              |
+| Multi-region                | Out of scope                            | Not planned                    | Document a restore drill         |
+| Untrusted code execution    | Deferred                                | Not planned                    | Out of scope                     |
 
 ## 9. Facts to re-verify at the start of M0
 
@@ -300,15 +300,15 @@ Record each result with date and source link in `docs/evidence/m0-verification-l
 
 ## 10. Risks across the whole plan
 
-| Risk | Impact | Mitigation |
-| --- | --- | --- |
-| Native runtime (M6) overruns | Schedule | Managed path is complete without it; cut beyond required capabilities first (§25) |
-| IR turns out not to be runtime-independent | Rework after M2 | M1 reducer spike before IR freeze |
-| Studio performance on large graphs | Demo quality | Benchmark 100 nodes in M3, memoized nodes, workers; 500 nodes stays a stretch target |
-| AWS credit ($150) exhausted | Cannot benchmark | Budgets, kill switch, bounded campaigns, teardown scripts (§24) |
-| Low Lambda concurrency quota on new account | Deploy fails | Preflight, `useReservedConcurrency=false` mode (§22) |
-| Scope creep into connectors/AI/collab | Delay | Spec scope exclusions; Stretch label strictly enforced |
-| TypeScript 7 / Next 16 / Node 24 tooling gaps | Early friction | M0 compatibility check and pins with ADR |
-| Solo-builder time estimates wrong | Dates slip | Re-estimate at each tag using measured hours; effort log doubles as the §21 "implementation effort" metric |
+| Risk                                          | Impact           | Mitigation                                                                                                 |
+| --------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| Native runtime (M6) overruns                  | Schedule         | Managed path is complete without it; cut beyond required capabilities first (§25)                          |
+| IR turns out not to be runtime-independent    | Rework after M2  | M1 reducer spike before IR freeze                                                                          |
+| Studio performance on large graphs            | Demo quality     | Benchmark 100 nodes in M3, memoized nodes, workers; 500 nodes stays a stretch target                       |
+| AWS credit ($150) exhausted                   | Cannot benchmark | Budgets, kill switch, bounded campaigns, teardown scripts (§24)                                            |
+| Low Lambda concurrency quota on new account   | Deploy fails     | Preflight, `useReservedConcurrency=false` mode (§22)                                                       |
+| Scope creep into connectors/AI/collab         | Delay            | Spec scope exclusions; Stretch label strictly enforced                                                     |
+| TypeScript 7 / Next 16 / Node 24 tooling gaps | Early friction   | M0 compatibility check and pins with ADR                                                                   |
+| Solo-builder time estimates wrong             | Dates slip       | Re-estimate at each tag using measured hours; effort log doubles as the §21 "implementation effort" metric |
 
 Start the effort log at M0: record hours per milestone and per major component. It is an input to the final runtime trade-off table.

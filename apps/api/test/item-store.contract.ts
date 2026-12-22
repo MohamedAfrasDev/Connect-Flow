@@ -1,4 +1,10 @@
-import { ConditionFailedError, controlPlane, orgScope, ScopeViolationError, type TenantItemStore } from "@connectflow/persistence";
+import {
+  ConditionFailedError,
+  controlPlane,
+  orgScope,
+  ScopeViolationError,
+  type TenantItemStore,
+} from "@connectflow/persistence";
 import { describe, expect, it } from "vitest";
 
 /** Behaviour every `TenantItemStore` must share (M0-31). `run` keeps reruns independent. */
@@ -20,7 +26,9 @@ export function itemStoreContract(name: string, make: () => TenantItemStore, run
       const store = make();
       const key = controlPlane.member(a, "u1");
       await store.put(a, key, { schemaVersion: 1 }, { ifNotExists: true });
-      await expect(store.put(a, key, { schemaVersion: 1 }, { ifNotExists: true })).rejects.toThrow(ConditionFailedError);
+      await expect(store.put(a, key, { schemaVersion: 1 }, { ifNotExists: true })).rejects.toThrow(
+        ConditionFailedError,
+      );
     });
 
     it("queries one partition by sort-key prefix, in order", async () => {

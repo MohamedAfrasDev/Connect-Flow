@@ -19,7 +19,13 @@ function walk(dir: string, out: string[] = []): string[] {
 
 for (const pkg of PURE_PACKAGES) {
   const dir = join(root, "packages", pkg);
-  violations.push(...checkPackageJson(relative(root, join(dir, "package.json")), readFileSync(join(dir, "package.json"), "utf8"), "pure"));
+  violations.push(
+    ...checkPackageJson(
+      relative(root, join(dir, "package.json")),
+      readFileSync(join(dir, "package.json"), "utf8"),
+      "pure",
+    ),
+  );
   for (const file of walk(join(dir, "src"))) {
     violations.push(...checkSource(relative(root, file), readFileSync(file, "utf8"), "pure"));
   }

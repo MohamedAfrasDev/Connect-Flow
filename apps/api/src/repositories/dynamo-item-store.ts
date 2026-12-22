@@ -32,7 +32,9 @@ export class DynamoItemStore implements TenantItemStore {
 
   async get(scope: OrgScope, key: ItemKey): Promise<StoredItem | undefined> {
     assertInScope(scope, key);
-    const out = await this.doc.send(new GetCommand({ TableName: this.tableName, Key: { ...key }, ConsistentRead: true }));
+    const out = await this.doc.send(
+      new GetCommand({ TableName: this.tableName, Key: { ...key }, ConsistentRead: true }),
+    );
     return out.Item ? split(out.Item).item : undefined;
   }
 

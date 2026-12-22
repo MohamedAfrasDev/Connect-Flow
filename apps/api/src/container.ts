@@ -16,7 +16,8 @@ export interface ContainerEnv {
 
 /** Composition root. Handlers build one container per cold start. */
 export function createContainer(env: ContainerEnv, sink: (line: string) => void = console.log): Container {
-  const level = env.LOG_LEVEL === "debug" || env.LOG_LEVEL === "warn" || env.LOG_LEVEL === "error" ? env.LOG_LEVEL : "info";
+  const level =
+    env.LOG_LEVEL === "debug" || env.LOG_LEVEL === "warn" || env.LOG_LEVEL === "error" ? env.LOG_LEVEL : "info";
   return {
     logger: createLogger({ sink, level, base: { service: "api" } }),
     profile: loadProfile(env.POLICY_PROFILE),

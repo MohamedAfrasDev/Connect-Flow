@@ -5,12 +5,22 @@ export interface Violation {
   readonly message: string;
 }
 
-export const PURE_PACKAGES = ["graph-model", "ir", "expressions", "compiler", "reducer", "policy", "observability", "persistence"] as const;
+export const PURE_PACKAGES = [
+  "graph-model",
+  "ir",
+  "expressions",
+  "compiler",
+  "reducer",
+  "policy",
+  "observability",
+  "persistence",
+] as const;
 
 const PURE_FORBIDDEN = [/^@aws-sdk\//, /^@smithy\//, /^aws-lambda$/, /^aws-cdk-lib(\/|$)/, /^node:/];
 const SERVICE_FORBIDDEN = [/^@aws-sdk\//, /^@smithy\//, /^aws-lambda$/, /^@trpc\/server(\/|$)/, /^(node:)?https?$/];
 
-const IMPORT_RE = /(?:import|export)\s[^;]*?from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|require\(\s*["']([^"']+)["']\s*\)/g;
+const IMPORT_RE =
+  /(?:import|export)\s[^;]*?from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|require\(\s*["']([^"']+)["']\s*\)/g;
 
 export function importsOf(source: string): string[] {
   const found: string[] = [];

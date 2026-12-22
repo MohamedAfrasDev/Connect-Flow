@@ -1,8 +1,16 @@
-import { CreateTableCommand, ResourceInUseException, waitUntilTableExists, type DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import {
+  CreateTableCommand,
+  ResourceInUseException,
+  waitUntilTableExists,
+  type DynamoDBClient,
+} from "@aws-sdk/client-dynamodb";
 import { TABLE_SPECS } from "@connectflow/persistence";
 
 /** Creates the domain tables from the same definitions CDK deploys. Safe to run twice. */
-export async function createTables(client: DynamoDBClient, tableName: (logicalName: string) => string): Promise<string[]> {
+export async function createTables(
+  client: DynamoDBClient,
+  tableName: (logicalName: string) => string,
+): Promise<string[]> {
   const names: string[] = [];
   for (const spec of TABLE_SPECS) {
     const name = tableName(spec.logicalName);
@@ -19,7 +27,9 @@ export async function createTables(client: DynamoDBClient, tableName: (logicalNa
             { AttributeName: "pk", KeyType: "HASH" },
             { AttributeName: "sk", KeyType: "RANGE" },
           ],
-          ...(spec.stream ? { StreamSpecification: { StreamEnabled: true, StreamViewType: "NEW_AND_OLD_IMAGES" as const } } : {}),
+          ...(spec.stream
+            ? { StreamSpecification: { StreamEnabled: true, StreamViewType: "NEW_AND_OLD_IMAGES" as const } }
+            : {}),
         }),
       );
     } catch (error) {

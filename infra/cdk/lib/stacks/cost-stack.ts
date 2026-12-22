@@ -27,7 +27,12 @@ export class CostStack extends cdk.Stack {
           budgetLimit: { amount: 150, unit: "USD" },
         },
         notificationsWithSubscribers: [25, 50, 80].map((threshold) => ({
-          notification: { notificationType: "ACTUAL", comparisonOperator: "GREATER_THAN", threshold, thresholdType: "PERCENTAGE" },
+          notification: {
+            notificationType: "ACTUAL",
+            comparisonOperator: "GREATER_THAN",
+            threshold,
+            thresholdType: "PERCENTAGE",
+          },
           subscribers: [{ subscriptionType: "EMAIL", address: config.budgetEmail as string }],
         })),
       });
