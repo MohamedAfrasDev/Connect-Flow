@@ -10,7 +10,7 @@
     "./react-internal": "./react-internal.js"
   },
   "devDependencies": {
-    "@babel/core": "8.0.1",
+    "@babel/core": "8.1.9",
     "@babel/eslint-parser": "8.0.1",
     "@babel/plugin-syntax-jsx": "8.0.1",
     "@babel/preset-typescript": "8.0.1",
