@@ -1,29 +1,32 @@
 {
   "name": "connect_flow",
   "private": true,
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types"
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "test:int": "turbo run test:int",
+    "e2e": "turbo run e2e",
+    "cdk:synth": "turbo run cdk:synth",
+    "cdk:diff": "pnpm --filter @connectflow/cdk run diff",
+    "preflight": "tsx scripts/preflight.ts",
+    "check-imports": "tsx scripts/check-imports.ts",
+    "chaos": "tsx scripts/chaos.ts",
+    "bench": "tsx scripts/bench.ts"
   },
   "devDependencies": {
+    "@types/node": "22.20.8",
     "prettier": "3.9.6",
+    "tsx": "4.23.16",
     "turbo": "^2.11.17",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=24"
-  },
-  "devEngines": {
-    "packageManager": {
-      "name": "npm",
-      "version": "11.19.0"
-    }
-  },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ]
+    "node": ">=22"
+  }
 }

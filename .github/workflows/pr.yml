@@ -1,0 +1,56 @@
+name: PR
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Import boundaries (pure packages, service layer)
+        run: pnpm check-imports
+      - run: pnpm lint
+      - run: pnpm check-types
+      - run: pnpm test
+      - name: Build affected packages
+        run: pnpm exec turbo run build --filter="...[origin/main]"
+      - name: Build Lambda bundles and record sizes
+        run: pnpm --filter @connectflow/api build
+      - name: CDK synth (managed and experimental presets)
+        run: |
+          pnpm --filter @connectflow/cdk exec cdk synth -q -c preset=managed -c budgetEmail=ci@example.invalid
+          pnpm --filter @connectflow/cdk exec cdk synth -q -c preset=experimental -c budgetEmail=ci@example.invalid
+        env:
+          CDK_DEFAULT_REGION: ap-southeast-1
+      - name: Dependency audit (non-blocking; high severity blocks release)
+        run: pnpm audit --audit-level=high
+        continue-on-error: true
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

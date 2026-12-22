@@ -1,0 +1,27 @@
+{
+  "name": "@connectflow/backend-managed",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "IR to ASL lowering, deployment protocol, evaluator Lambda client.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@connectflow/compiler": "workspace:*",
+    "@connectflow/ir": "workspace:*",
+    "@connectflow/persistence": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "eslint": "10.9.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

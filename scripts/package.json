@@ -1,0 +1,29 @@
+{
+  "name": "@connectflow/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@aws-sdk/client-budgets": "3.1194.0",
+    "@aws-sdk/client-cloudformation": "3.1194.0",
+    "@aws-sdk/client-cloudwatch": "3.1194.0",
+    "@aws-sdk/client-resource-groups-tagging-api": "3.1194.0",
+    "@aws-sdk/client-service-quotas": "3.1194.0",
+    "@aws-sdk/client-sts": "3.1194.0"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "22.20.8",
+    "eslint": "10.9.1",
+    "globals": "17.12.0",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

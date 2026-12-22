@@ -1,8 +1,8 @@
 # ConnectFlow: Master Implementation Plan
 
-Source of truth: [`DOC.md`](../../DOC.md) (Engineering Specification v1.3 + amendments A1 and A2, frozen). This plan turns that specification into eleven phases (M0 to M10). Each phase has its own document listing everything built in it. Where this plan and the spec disagree, the spec wins, except for the reconciliations in section 2, which are explicit decisions.
+Source of truth: [`docs/specification.md`](../specification.md) (Engineering Specification v1.3 + amendments A1 and A2, frozen). This plan turns that specification into eleven phases (M0 to M10). Each phase has its own document listing everything built in it. Where this plan and the spec disagree, the spec wins, except for the reconciliations in section 2, which are explicit decisions.
 
-Section numbers written as §NN refer to numbered sections of `DOC.md`.
+Section numbers written as §NN refer to numbered sections of `docs/specification.md`.
 
 ---
 
@@ -16,7 +16,7 @@ Priority labels (§01): **Core** = usable platform, **Flagship** = portfolio sho
 
 ## 2. Current repository state and reconciliations
 
-The repo is a fresh `create-turbo` scaffold plus `DOC.md`.
+The repo is a fresh `create-turbo` scaffold plus `docs/specification.md`.
 
 | Found | Spec target (§25) | Decision |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Other decisions fixed at plan time (each gets an ADR in M0):
 
 Flagged so they do not surprise anyone later. None changes the plan, each has a resolution.
 
-1. Title says v1.1, body says v1.3 + A1/A2. Treat the body as authoritative. Rename the title when `DOC.md` is moved to `docs/specification.md` in M0.
+1. Title says v1.1, body says v1.3 + A1/A2. Treat the body as authoritative. Rename the title when `docs/specification.md` is moved to `docs/specification.md` in M0.
 2. §25 prose says "M7 is the final audit", the gate table and milestone table say M8. **Use M8.**
 3. The appendix row "Build order: native first" is superseded by ADR-004 (managed first).
 4. §22 says a setup CLI is "M10"; §04 EX-14 says the CLI is stretch. **M10 = stretch.**
@@ -223,6 +223,7 @@ packages/
   backend-native/    NativeCompiler, command handlers, leases, timers, capacity           (AWS SDK)
   events/            EventEnvelope, schemas, upcasters, outbox helpers                    (AWS SDK in adapters only)
   policy/            policy profiles, quotas, kill switch
+  persistence/       key builders, OrgScope, repository ports, in-memory adapters (added in M0, ADR-025)
   observability/     logger with redaction, tracing, metrics helpers
   testkit/           graph generators, fixtures, chaos helpers
   ui/                shared shadcn/Radix components (existing)

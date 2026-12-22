@@ -1,0 +1,20 @@
+{
+  "app": "tsx bin/app.ts",
+  "watch": {
+    "include": [
+      "**"
+    ],
+    "exclude": [
+      "cdk.out",
+      "node_modules",
+      "test"
+    ]
+  },
+  "context": {
+    "preset": "managed",
+    "envName": "dev",
+    "useReservedConcurrency": false,
+    "devAuth": false,
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+  }
+}

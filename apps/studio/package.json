@@ -1,0 +1,37 @@
+{
+  "name": "@connectflow/studio",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint --max-warnings 0",
+    "check-types": "next typegen && tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@repo/ui": "workspace:*",
+    "next": "16.3.8",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "@connectflow/api": "workspace:*",
+    "@trpc/client": "11.37.2",
+    "@trpc/tanstack-react-query": "11.37.2",
+    "@tanstack/react-query": "5.108.9",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "22.20.8",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "eslint": "10.9.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "@playwright/test": "1.66.1"
+  }
+}

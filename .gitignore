@@ -36,3 +36,14 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# CDK
+cdk.out
+
+# Playwright
+test-results
+playwright-report
+
+# Preflight output
+preflight-output.json
+*.tsbuildinfo

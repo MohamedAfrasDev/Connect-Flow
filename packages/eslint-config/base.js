@@ -33,6 +33,27 @@ export const config = [
     },
   },
   {
+    // Babel 8 does not detect JSX in .tsx by itself; enable the syntax plugin explicitly.
+    files: ["**/*.tsx"],
+    languageOptions: {
+      parserOptions: {
+        requireConfigFile: false,
+        babelOptions: {
+          presets: [require.resolve("@babel/preset-typescript")],
+          plugins: [require.resolve("@babel/plugin-syntax-jsx")],
+        },
+      },
+    },
+  },
+  {
+    // TypeScript checks undefined names and unused locals (noUnusedLocals).
+    files: ["**/*.ts", "**/*.tsx"],
+    rules: {
+      "no-undef": "off",
+      "no-unused-vars": "off",
+    },
+  },
+  {
     plugins: {
       onlyWarn,
     },
