@@ -1,3 +1,4 @@
+import { orgScope } from "@connectflow/persistence";
 import { initTRPC, TRPCError } from "@trpc/server";
 import type { Context } from "./context.js";
 
@@ -24,4 +25,24 @@ export const publicProcedure = t.procedure.use(logging);
 export const protectedProcedure = publicProcedure.use(({ ctx, next }) => {
   if (!ctx.principal) throw new TRPCError({ code: "UNAUTHORIZED" });
   return next({ ctx: { ...ctx, principal: ctx.principal } });
+});
+
+// A plain parser rather than Zod keeps the M0 bundle small (A2 cold-start budget).
+function organizationInput(value: unknown): { organizationId: string } {
+  const { organizationId } = (value ?? {}) as { organizationId?: unknown };
+  if (typeof organizationId !== "string") throw new Error("organizationId is required");
+  return { organizationId: orgScope(organizationId).organizationId };
+}
+
+/**
+ * Procedures that act on one organization. Adds `scope` to the context only for members, so a
+ * resolver cannot reach tenant data without it. Non-members get NOT_FOUND, which does not reveal
+ * whether the organization exists. Roles arrive with M3.
+ */
+export const orgProcedure = protectedProcedure.input(organizationInput).use(async ({ ctx, input, next }) => {
+  const scope = orgScope(input.organizationId);
+  if (!(await ctx.container.memberships.isMember(scope, ctx.principal.userId))) {
+    throw new TRPCError({ code: "NOT_FOUND" });
+  }
+  return next({ ctx: { ...ctx, scope } });
 });

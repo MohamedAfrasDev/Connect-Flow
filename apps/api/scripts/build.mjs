@@ -7,7 +7,7 @@ const report = {};
 
 for (const [name, entry] of Object.entries(handlers)) {
   const outfile = `dist/${name}/index.mjs`;
-  await build({
+  const result = await build({
     entryPoints: [entry],
     outfile,
     bundle: true,
@@ -20,7 +20,10 @@ for (const [name, entry] of Object.entries(handlers)) {
     banner: { js: "import{createRequire as __cr}from'module';const require=__cr(import.meta.url);" },
     external: ["@aws-sdk/*"],
     logLevel: "warning",
+    metafile: true,
   });
+  // Read by `check-imports --bundles` to verify what each handler actually ships.
+  writeFileSync(`dist/${name}/meta.json`, JSON.stringify(result.metafile));
   report[name] = { bytes: statSync(outfile).size };
 }
 mkdirSync("dist", { recursive: true });

@@ -28,6 +28,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Import boundaries (pure packages, service layer)
         run: pnpm check-imports
+      - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm check-types
       - name: Unit and property tests with coverage
@@ -41,6 +42,8 @@ jobs:
         run: pnpm build
       - name: Build Lambda bundles and record sizes
         run: pnpm --filter @connectflow/api build
+      - name: Bundle contents
+        run: pnpm check-imports --bundles
       - name: CDK synth (managed and experimental presets)
         run: |
           pnpm --filter @connectflow/cdk exec cdk synth -q -c preset=managed -c budgetEmail=ci@example.invalid

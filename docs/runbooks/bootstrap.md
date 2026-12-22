@@ -20,8 +20,10 @@ pnpm install
 ## 3. CDK bootstrap
 
 ```
-pnpm exec cdk bootstrap aws://<account-id>/<region>
+pnpm --filter @connectflow/cdk exec cdk bootstrap aws://<account-id>/<region> --qualifier cflow --toolkit-stack-name CDKToolkit-cflow
 ```
+
+The qualifier `cflow` is pinned in `infra/cdk/lib/bootstrap.ts` (and the stack name in `cdk.json`), so this bootstrap stays separate from any default one in the account. The deploy and diff roles must be allowed to assume the `cdk-cflow-*` roles.
 
 ## 4. Preflight
 

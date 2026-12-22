@@ -1,5 +1,6 @@
 {
   "app": "tsx bin/app.ts",
+  "toolkitStackName": "CDKToolkit-cflow",
   "watch": {
     "include": ["**"],
     "exclude": ["cdk.out", "node_modules", "test"]

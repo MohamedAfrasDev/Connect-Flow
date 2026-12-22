@@ -1,13 +1,6 @@
-:root {
-  --bg: #0b0d12;
-  --panel: #12151c;
-  --border: #232836;
-  --text: #e6e8ee;
-  --muted: #8b93a7;
-  --accent: #6aa6ff;
-  --ok: #4cc38a;
-  --bad: #ff6b6b;
-}
+@import "tailwindcss";
+@import "@repo/ui/styles.css";
+@source "../../../packages/ui/src";
 
 * { box-sizing: border-box; }
 
@@ -19,6 +12,11 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   line-height: 1.5;
 }
+
+/* Tailwind resets heading sizes and margins; restore them for the placeholder pages. */
+h1 { font-size: 2rem; font-weight: 700; margin: 0.67em 0; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+p { margin: 1em 0; }
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }

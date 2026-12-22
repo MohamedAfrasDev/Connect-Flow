@@ -10,6 +10,7 @@ import {
 import { GetCallerIdentityCommand, STSClient } from "@aws-sdk/client-sts";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { TOOLKIT_STACK_NAME } from "../infra/cdk/lib/bootstrap.js";
 import { formatResults, runPreflight, type Probe } from "./src/preflight-checks.js";
 
 const region = process.env["AWS_REGION"] ?? process.env["CDK_DEFAULT_REGION"] ?? "ap-southeast-1";
@@ -25,7 +26,7 @@ const probe: Probe = {
   async cdkBootstrapVersion(r) {
     try {
       const out = await new CloudFormationClient({ region: r }).send(
-        new DescribeStacksCommand({ StackName: "CDKToolkit" }),
+        new DescribeStacksCommand({ StackName: TOOLKIT_STACK_NAME }),
       );
       const v = out.Stacks?.[0]?.Outputs?.find((o) => o.OutputKey === "BootstrapVersion")?.OutputValue;
       return v ? Number(v) : 0;

@@ -2,7 +2,7 @@
 // defence behind the ESLint rules: also inspects package.json dependency declarations.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { checkSource, checkPackageJson, PURE_PACKAGES, type Violation } from "./src/boundaries.js";
+import { checkBundle, checkSource, checkPackageJson, PURE_PACKAGES, type Violation } from "./src/boundaries.js";
 
 const root = process.cwd();
 const violations: Violation[] = [];
@@ -32,6 +32,16 @@ for (const pkg of PURE_PACKAGES) {
 }
 for (const file of walk(join(root, "apps", "api", "src", "services"))) {
   violations.push(...checkSource(relative(root, file), readFileSync(file, "utf8"), "service"));
+}
+
+// After a build: `--bundles` also inspects what each Lambda handler ships, and fails if none was built.
+if (process.argv.includes("--bundles")) {
+  const dist = join(root, "apps", "api", "dist");
+  const metas = readdirSync(dist, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("meta.json"));
+  if (metas.length === 0) violations.push({ file: relative(root, dist), message: "no bundle metafile; build first" });
+  for (const meta of metas) {
+    violations.push(...checkBundle(relative(root, join(dist, meta)), readFileSync(join(dist, meta), "utf8")));
+  }
 }
 
 if (violations.length > 0) {

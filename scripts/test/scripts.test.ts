@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPackageJson, checkSource, importsOf } from "../src/boundaries.js";
+import { checkBundle, checkPackageJson, checkSource, importsOf } from "../src/boundaries.js";
 import { runPreflight, type Probe } from "../src/preflight-checks.js";
 
 const goodProbe = (over: Partial<Probe> = {}): Probe => ({
@@ -77,5 +77,28 @@ describe("boundary checker", () => {
       checkPackageJson("package.json", JSON.stringify({ dependencies: { "@aws-sdk/client-s3": "1" } }), "pure"),
     ).toHaveLength(1);
     expect(checkPackageJson("package.json", JSON.stringify({ dependencies: { zod: "1" } }), "pure")).toHaveLength(0);
+  });
+});
+
+describe("bundle checker", () => {
+  const meta = (inputs: string[], external: string[] = []) =>
+    JSON.stringify({
+      inputs: Object.fromEntries(inputs.map((i) => [i, {}])),
+      outputs: { "index.mjs": { imports: external.map((path) => ({ path, external: true })) } },
+    });
+
+  it("accepts handler code with the AWS SDK and Node built-ins left external", () => {
+    expect(
+      checkBundle("m", meta(["src/handlers/http.ts"], ["@aws-sdk/client-dynamodb", "module", "node:crypto"])),
+    ).toEqual([]);
+  });
+
+  it("flags tooling, local mode, the native backend and unexpected externals", () => {
+    const inputs = [
+      "../../node_modules/.pnpm/aws-cdk-lib@2/node_modules/aws-cdk-lib/index.js",
+      "src/local/server.ts",
+      "../../packages/backend-native/src/index.ts",
+    ];
+    expect(checkBundle("m", meta(inputs, ["zod"]))).toHaveLength(4);
   });
 });

@@ -1,0 +1,37 @@
+/* Theme tokens. Light is the base; `.dark` on <html> switches every primitive. */
+:root {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --border: #d8dce5;
+  --text: #171a21;
+  --muted: #5b6375;
+  --accent: #1d5fd1;
+  --accent-text: #ffffff;
+  --ok: #157347;
+  --bad: #c42b2b;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0d12;
+  --panel: #12151c;
+  --border: #232836;
+  --text: #e6e8ee;
+  --muted: #8b93a7;
+  --accent: #6aa6ff;
+  --accent-text: #0b0d12;
+  --ok: #4cc38a;
+  --bad: #ff6b6b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-bad: var(--bad);
+}
