@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@repo/ui": "workspace:*",
-    "next": "16.3.8",
+    "next": "16.5.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "@connectflow/api": "workspace:*",
